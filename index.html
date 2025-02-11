@@ -1,0 +1,39 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Infinite Grid Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- The grid background is drawn on this canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Container for player characters; their avatars will be positioned on top of the grid -->
+  <div id="character-container"></div>
+
+  <!-- A hint overlay telling users how to play -->
+  <div id="hint-info" class="hint">
+    <p>LIKE + COMMENT TO EFFECT THE GAME</p>
+    <p>• Liking makes you a character in the database.</p>
+    <p>• Comment commands like "move up", "move down", "move left", "move right" control your character.</p>
+    <p>Your movements are persistent for all connected users!</p>
+  </div>
+
+  <!-- A bouncing arrow in the top-right corner -->
+  <img id="instruction-arrow" src="blue_up_arrow.png" alt="Upward arrow" class="bounce-arrow">
+
+  <!-- Control buttons for background music -->
+  <div class="controls">
+    <button id="start-button" class="control-button">Start</button>
+    <button id="mute-button" class="control-button">🔊</button>
+  </div>
+
+  <audio id="background-music" loop>
+    <source src="Hatsune Miku sings _Ievan Polkka_.mp3" type="audio/mpeg">
+  </audio>
+  
+  <script src="script.js" type="module"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
