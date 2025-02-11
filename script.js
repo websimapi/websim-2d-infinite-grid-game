@@ -69,6 +69,22 @@ function setupAudio() {
   });
 }
 
+/* Extract plain text from a DocumentNode structure.
+   Traverses the 'children' recursively to join text content from inline nodes. */
+function extractTextFromDocument(doc) {
+  if (!doc || !doc.children || !Array.isArray(doc.children)) return "";
+  let result = "";
+  const traverse = (node) => {
+    if (node.type === "text" && typeof node.text === "string") {
+      result += node.text;
+    } else if (node.children && Array.isArray(node.children)) {
+      node.children.forEach(child => traverse(child));
+    }
+  };
+  doc.children.forEach(child => traverse(child));
+  return result;
+}
+
 /* Fetch the current project ID; used to poll comments for command processing. */
 async function getCurrentProjectId() {
   const project = await window.websim.getCurrentProject();
@@ -87,7 +103,7 @@ async function fetchCommentPage(projectId, cursor = null) {
 }
 
 /* Process new comment commands.
-   Only commands from the current user are processed (since you can only update your own record). */
+   Processes comments from the current user and interprets movement commands. */
 async function processCommentCommands(projectId) {
   try {
     const comments = await fetchCommentPage(projectId, lastCommentCursor);
@@ -103,8 +119,10 @@ async function processCommentCommands(projectId) {
       processedCommentIds.add(comment.id);
       
       if (comment.author && comment.author.username === currentUser.username) {
-        // Extract command text from raw content (fallback to structured text if available).
-        const text = comment.raw_content || (comment.content && comment.content.text) || "";
+        // Extract command text from raw content or from structured DocumentNode.
+        const rawText = comment.raw_content;
+        const contentText = extractTextFromDocument(comment.content);
+        const text = rawText || contentText || "";
         const lowerText = text.toLowerCase();
         if (lowerText.includes('move up')) {
           await updateMovement(currentUser.username, 'up');
@@ -178,6 +196,7 @@ function subscribeGameCharacters() {
 /* Update the on-screen DOM representation of game characters.
    Characters are positioned relative to the camera which is centered on the current user. */
 function updateCharacterDOM() {
+  // Clear and rebuild the container contents.
   characterContainer.innerHTML = "";
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
@@ -200,9 +219,11 @@ function updateCharacterDOM() {
     label.textContent = `@${character.username}`;
     label.className = 'character-label';
     
-    // Center the 48px-wide avatar.
-    charElem.style.left = `${screenX - 24}px`;
-    charElem.style.top = `${screenY - 24}px`;
+    // Position element absolutely within the flex container.
+    charElem.style.position = 'absolute';
+    // Center the avatar (96px wide) by offsetting half its width.
+    charElem.style.left = `${screenX - 48}px`;
+    charElem.style.top = `${screenY - 48}px`;
     
     if (character.username === currentUser.username) {
       charElem.classList.add('current-player');
